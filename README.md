@@ -1,24 +1,45 @@
-# Task for Kimi AI: photorealistic 3D character (GLB)
+I need you to focus exclusively on creating an exceptionally high-quality, realistic 3D character model in GLB format.
 
-Your only job is to build **one very high quality, photorealistic 3D model** of the woman in the reference images, delivered as `.glb`.
+Important clarification:
 
-## Files
-| Path | What it is |
-|---|---|
-| `reference/character_images.zip` | **The source of truth.** Face, hair, body shape and clothing must match these. |
-| `previous_model/Project_Paradise_part_01..09.zip` | An older, low quality attempt at the same character. Use it only if it helps, and improve far beyond it. |
+- The nine uploaded parts are an older, low-quality version of the girl. They are NOT the final quality target. Use them only as a reference if useful.
+- "charcter_image.zip" contains the visual reference for the girl. Her final 3D appearance must closely match this reference.
+- The girl is the person I want you to recreate. She must replace the male character in the previously provided project.
+- I previously specified: "3D model high quality, no pixel. I want very clear facial features, body shape, and clothing." This requirement remains essential, but I now want a significantly higher level of quality.
 
-## Requirements
-- Format: GLB (glTF 2.0), Y-up, metres, origin between the feet.
-- Height: **exactly 160 cm**.
-- Pose: neutral A-pose, feet flat.
-- Likeness: face, proportions and outfit must be clearly the same person as in the references. Fully clothed, as shown.
-- Geometry: millions of vertices where they add real detail (face, eyes, lips, ears, hands, cloth folds, seams). No blocky, pixelated or melted surfaces.
-- Hair: real strand detail (strand geometry or dense layered hair cards), not a solid helmet.
-- Materials: PBR (base colour, normal, roughness, metallic, occlusion), 4K minimum, 8K for face and skin if the source supports it. Skin pores, fabric weave, separate eye, teeth and lash geometry.
-- File size: large is fine (even 1 GB) **only if it buys visible quality**. No subdivision padding or duplicated data.
+3D MODEL REQUIREMENTS:
 
-## Delivery
-- GitHub blocks files over 100 MB in a normal commit. Publish a larger GLB as a **GitHub Release** asset (up to 2 GB) and give the direct download link.
-- Include front, side, back and face close-up renders of the final GLB so it can be checked against the references.
-- If a detail cannot be seen in the references, say so instead of claiming it matches.
+1. Create a highly realistic, production-quality 3D character in GLB format.
+2. Reproduce the girl's facial features with exceptional accuracy. Every facial detail must be clear, realistic, and properly sculpted.
+3. Give special attention to the eyes, nose, lips, skin, facial structure, hair, individual hair strands, clothing materials, stitching, folds, and all visible details.
+4. Create a properly proportioned and anatomically accurate body.
+5. Her exact height must be 160 cm.
+6. Use high-resolution textures and advanced materials. Absolutely no pixelated textures, blurry facial features, simplified geometry, or low-poly shortcuts.
+7. Aim for millions of vertices if necessary. Quality is the priority, not file size.
+8. Do not artificially inflate the file size without a corresponding improvement in actual visual quality. Every additional polygon, texture, and detail must serve a purpose.
+9. Ensure the model is properly rigged and compatible with animation. Resolve the existing animation problems, including skeleton compatibility, bone weights, deformations, and animation playback.
+10. Ensure the final character can replace the existing male character without breaking the project's character animation system.
+
+IMPORTANT:
+
+- Forget the Minecraft-related requirements entirely.
+- Do not merge the old nine parts into the final model as a substitute for creating a proper high-quality character.
+- Do not prioritize optimization at the expense of visual fidelity.
+- Do not give me a basic, game-like, cartoonish, or low-quality model.
+- I want a genuinely impressive, realistic 3D character, with attention to every detail.
+
+DELIVERY:
+
+Work for as long as necessary. Even if it takes several hours or results in a very large file, do not compromise quality.
+
+When finished:
+
+- Export the final model as a high-quality ".glb" file.
+- Validate that it opens correctly and that its textures, materials, skeleton, and animations work.
+- Upload the completed file directly to one of my GitHub repositories.
+- If the current upload destination does not work, use another repository belonging to my GitHub account.
+- Provide me with a direct download link to the final GLB file.
+
+Do not waste time explaining what you intend to do. Focus on actually producing the finished model.
+
+The result must demonstrate genuine 3D modeling quality, not merely a large file size.
