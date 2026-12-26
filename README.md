@@ -43,3 +43,34 @@ When finished:
 Do not waste time explaining what you intend to do. Focus on actually producing the finished model.
 
 The result must demonstrate genuine 3D modeling quality, not merely a large file size.
+
+---
+
+## `best_model/`: the current baseline (start here)
+
+**What it is:** a 3D model of the girl previously produced by Kimi, stored as one zip split into three parts. Of the attempts so far, this is the one whose result was judged very satisfying.
+
+**Why it is here:** later attempts came out much worse and did not match it. This version is kept so that work continues from it instead of starting over.
+
+| File | Size |
+|---|---|
+| `best_model/Kimi_3D_Model_part1.zip.part` | 23,068,672 bytes |
+| `best_model/Kimi_3D_Model_part2.zip.part` | 23,068,672 bytes |
+| `best_model/Kimi_3D_Model_part3.zip.part` | 17,507,300 bytes |
+
+**Rebuild the zip:**
+
+```bash
+# Linux / macOS
+cat Kimi_3D_Model_part{1,2,3}.zip.part > Kimi_3D_Model.zip
+```
+```bat
+:: Windows
+copy /b Kimi_3D_Model_part1.zip.part+Kimi_3D_Model_part2.zip.part+Kimi_3D_Model_part3.zip.part Kimi_3D_Model.zip
+```
+
+**How to use it:**
+1. Do not start from scratch. Improve this model against `reference/character_images.zip`.
+2. Work in rounds: render front, side, back and face close-up from fixed cameras, compare with the references, list the differences, fix the largest ones, render again.
+3. If a round looks worse than this baseline, revert it.
+4. `previous_model/` is the older, low quality attempt. It is not the quality target.
