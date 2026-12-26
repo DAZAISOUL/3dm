@@ -46,31 +46,16 @@ The result must demonstrate genuine 3D modeling quality, not merely a large file
 
 ---
 
-## `best_model/`: the current baseline (start here)
+## Correction: what each folder really contains
 
-**What it is:** a 3D model of the girl previously produced by Kimi, stored as one zip split into three parts. Of the attempts so far, this is the one whose result was judged very satisfying.
+**`best_model/` is NOT the girl.** It is the male character "Elyas" (`Elyas_3D_Model_183cm.glb`, 759,173 vertices, 183 cm, no skeleton) plus the small web app that displays him (`app/`).
+- Use it only as the quality benchmark and as the project in which the girl replaces him.
+- Do not reshape or retexture the male mesh into the girl.
 
-**Why it is here:** later attempts came out much worse and did not match it. This version is kept so that work continues from it instead of starting over.
+**Build the girl from** `previous_model/Project_Paradise_Master_HQ.glb` (the nine parts, already joined: 317,610 vertices, 584,311 triangles, height normalised to 1.0 so scale by 1.6, no skeleton) together with `reference/character_images.zip`, which is the source of truth. If the joined model turns out not to match the references, build from the references.
 
-| File | Size |
-|---|---|
-| `best_model/Kimi_3D_Model_part1.zip.part` | 23,068,672 bytes |
-| `best_model/Kimi_3D_Model_part2.zip.part` | 23,068,672 bytes |
-| `best_model/Kimi_3D_Model_part3.zip.part` | 17,507,300 bytes |
-
-**Rebuild the zip:**
+**Rebuild `best_model`:**
 
 ```bash
-# Linux / macOS
 cat Kimi_3D_Model_part{1,2,3}.zip.part > Kimi_3D_Model.zip
 ```
-```bat
-:: Windows
-copy /b Kimi_3D_Model_part1.zip.part+Kimi_3D_Model_part2.zip.part+Kimi_3D_Model_part3.zip.part Kimi_3D_Model.zip
-```
-
-**How to use it:**
-1. Do not start from scratch. Improve this model against `reference/character_images.zip`.
-2. Work in rounds: render front, side, back and face close-up from fixed cameras, compare with the references, list the differences, fix the largest ones, render again.
-3. If a round looks worse than this baseline, revert it.
-4. `previous_model/` is the older, low quality attempt. It is not the quality target.
