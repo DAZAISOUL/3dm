@@ -1,0 +1,26 @@
+# Rigged girl, 160 cm: build report
+
+Source: the Kimi model (`model.glb`, 907,021 vertices, 1,498,640 triangles, three 4096x4096 PBR textures, kept unchanged).
+Output: `girl_rigged_160cm.glb` (107 MB, split in parts, see below). Y-up, metres, faces +Z, character's left is +X, origin between the feet.
+
+Rebuild: `cat girl_rigged_160cm.glb.part* > girl_rigged_160cm.glb` then compare with `SHA256.txt`.
+
+## PASS (checked by `pipeline/verify.py`, an independent glTF reader, and `floorcheck.py`)
+- Height exactly 1.600 m, feet on y=0, geometry and textures unchanged.
+- 89 bones: Root, Hips, Spine, Spine1, Spine2, Neck, Head, shoulders, arms, forearms, hands, 5 fingers x 3 bones per hand, legs, feet, toe bases, and 12 hair chains x 3 bones (`hair_<lock>_<i>`).
+- Skin weights: 4 influences max per vertex, sum to 1, smoothed over the mesh. Tested in arms up, deep knee bend, hip split and fist poses.
+- 8 clips: idle, walk (loop), run (loop), jump, turn (180 degrees in 5 steps), sit_down, stand_up, wave. 30 fps.
+- Loops close exactly (idle, walk, run, wave: 0.000 mm between first and last frame).
+- No vertex below the floor in any frame of any clip. Walk and run are in place (feet are planted for the speed in the clip name's stride: walk 0.68 m/s, run 2.4 m/s), so move the root at that speed and nothing slides.
+- The animation in the GLB, evaluated with glTF rules, matches the pipeline's own skinning (max error 0.000 mm).
+- Hair spring bones: `springbones.js` (three.js) matches the bone names and collider bones. Not run (see below).
+
+## FAIL / NOT DONE
+- **Separate meshes: FAIL.** The source is one fused surface (1 connected component): body, hair, corset, boots, bracelets and necklace cannot move independently. Hair is only skinned to hair bones.
+- **Face: FAIL.** Eyes, teeth and tongue are not separate geometry, so there are no eye or jaw bones, no shape keys, no blinking.
+- **IK/FK control rig: FAIL.** The skeleton is a plain joint hierarchy. IK was used to generate the leg motion and is baked into the clips.
+- **Hair physics: untested.** three.js is not available in this environment. Only syntax was checked.
+- **.blend and .fbx: FAIL.** No Blender or FBX tool is available here. Only .glb was produced.
+- **Likeness: not matched to the reference.** The model has shoulder-length hair and no hooded veil or trains, unlike the reference image.
+- **Known deformation limits:** a residual stretch at the armpit with arms fully raised; finger bones are placed from a fixed layout, so individual finger weights are approximate; in the sitting pose the hands touch the thighs slightly. Facial features follow the head only.
+- **Thighs touch** at the top, so extreme leg crossing will clip.
