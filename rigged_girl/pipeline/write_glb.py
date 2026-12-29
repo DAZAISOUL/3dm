@@ -1,7 +1,7 @@
 import numpy as np, json, struct, sys
 sys.path.insert(0, '/home/claude/rig')
 from pose import B, names, idx, par, head, loc
-import anim
+import anim, phys
 OUT = sys.argv[1]
 m = np.load('/home/claude/rigdata/mesh.npz'); P, N, UV, I = m['P'], m['N'], m['UV'], m['I']
 w = np.load('/home/claude/rigdata/weights.npz'); J, Wt = w['joints'].astype(np.uint8), w['weights'].astype(np.float32)
@@ -38,7 +38,7 @@ for cname, (dur, fn) in anim.CLIPS.items():
     nf = int(round(dur * anim.FPS)); times = np.arange(nf + 1) / anim.FPS
     rots = {n_: np.zeros((nf + 1, 4)) for n_ in names}; trs = {}; 
     for f, t in enumerate(times):
-        r, tr = fn(t)
+        r, tr = phys.baked(cname)[f]
         for n_ in names: rots[n_][f] = r.get(n_, anim.ID)
         for n_, v in tr.items():
             if np.linalg.norm(v) > 1e-9 or n_ in trs:

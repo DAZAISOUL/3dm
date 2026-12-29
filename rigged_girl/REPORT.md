@@ -24,3 +24,9 @@ Rebuild: `cat girl_rigged_160cm.glb.part* > girl_rigged_160cm.glb` then compare 
 - **Likeness: not matched to the reference.** The model has shoulder-length hair and no hooded veil or trains, unlike the reference image.
 - **Known deformation limits:** a residual stretch at the armpit with arms fully raised; finger bones are placed from a fixed layout, so individual finger weights are approximate; in the sitting pose the hands touch the thighs slightly. Facial features follow the head only.
 - **Thighs touch** at the top, so extreme leg crossing will clip.
+
+## Update: baked physics (95 bones)
+- 6 soft-tissue bones added (`soft_bust_L/R`, `soft_glute_L/R`, `soft_thigh_L/R`), translation-driven, blended into the skin weights (`pipeline/soft.py`).
+- Hair chains (36 bones) and soft bones are simulated in `pipeline/phys.py` (spring-damper, offsets clamped 25-40 mm, hair cone 40 deg) and baked into all 8 clips as keyframes, so any glTF viewer plays them with no runtime code.
+- Loop clips: last frame forced equal to first (small residual snap possible). Not tested: hair/body collision (hair can pass through shoulders), behaviour in Blender/Unity import (not checked).
+- verify.py on the new GLB: all PASS.

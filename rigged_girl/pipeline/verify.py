@@ -57,7 +57,7 @@ for a in g['animations']:
     dur, fn = AN.CLIPS[a['name']]
     for f in (0.0, 0.31, 0.57, 0.93):
         t = dur * f; t = round(t * 30) / 30                     # exact keyframe times
-        r, tr = fn(t); S = skin_matrices(fk(r, (0, 0, 0), tr)); ref = skin(P[sel], Jn[sel].astype(np.uint8), Wt[sel], S)
+        import phys; r, tr = phys.at(a['name'], t); S = skin_matrices(fk(r, (0, 0, 0), tr)); ref = skin(P[sel], Jn[sel].astype(np.uint8), Wt[sel], S)
         err = np.abs(skin_at(a, t, sel) - ref).max(); worst = max(worst, err)
     print(f"  clip {a['name']:9s} frames {len(acc(a['samplers'][0]['input']))}  duration {acc(a['samplers'][0]['input'])[-1][0]:.2f}s")
 ok(worst < 2e-3, f'GLB animation evaluated with glTF rules matches the pipeline (max error {worst*1000:.3f} mm)')
