@@ -30,3 +30,10 @@ Rebuild: `cat girl_rigged_160cm.glb.part* > girl_rigged_160cm.glb` then compare 
 - Hair chains (36 bones) and soft bones are simulated in `pipeline/phys.py` (spring-damper, offsets clamped 25-40 mm, hair cone 40 deg) and baked into all 8 clips as keyframes, so any glTF viewer plays them with no runtime code.
 - Loop clips: last frame forced equal to first (small residual snap possible). Not tested: hair/body collision (hair can pass through shoulders), behaviour in Blender/Unity import (not checked).
 - verify.py on the new GLB: all PASS.
+
+## Update 2: jelly layer (249 bones)
+- Replaced the 6 soft bones with 160 surface-sampled jelly bones (torso, bust, glutes, thighs, calves above the boots, upper arms; `pipeline/soft2.py`). Each is a damped spring (2.1-3.0 Hz, damping ratio 0.09-0.12) coupled to its 5 neighbours (waves travel through the flesh), displacement field smoothed, offsets clamped to 25-50 mm, faded out near joints.
+- Skin weights in the jelly area: 2 soft bones + their 2 rigid parents, same for every layer at a spot.
+- Baked into all 8 clips (idle is almost still: no motion to excite it). verify.py: all PASS.
+- Preview renderer had gaps in stretched skin; fixed with adaptive splat size (renderer only, not the model).
+- Not tested: Blender/Unity import; very strong stretch can still look odd on shell seams of the fused mesh.
