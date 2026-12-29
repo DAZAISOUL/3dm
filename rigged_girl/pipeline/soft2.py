@@ -30,7 +30,7 @@ def region(c, par):
     if 'Leg' in par: return 'leg'
     if 'Arm' in par or 'Shoulder' in par: return 'arm'
     return 'torso'
-PAR = {'bust': (2.3, 0.09, 0.050), 'glute': (2.1, 0.10, 0.040), 'leg': (2.6, 0.11, 0.030), 'arm': (3.0, 0.12, 0.025), 'torso': (2.7, 0.11, 0.030)}
+PAR = {'bust': (2.0, 0.07, 0.080), 'glute': (1.9, 0.07, 0.075), 'leg': (2.3, 0.09, 0.055), 'arm': (2.7, 0.10, 0.035), 'torso': (2.4, 0.09, 0.045)}
 reg = [region(c, p) for c, p in zip(C, parent)]
 for k in range(NS):
     B.append(dict(name=f'soft_{k:03d}_{reg[k]}_{side[k]}', parent=str(parent[k]), head=[float(x) for x in C[k]], tail=[float(C[k][0]), float(C[k][1]), float(C[k][2] + 0.03)], r=0.04))

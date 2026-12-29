@@ -151,4 +151,12 @@ def turn(t):
     ex = {'Spine1': qaxis(Y, 6 * np.sin(np.pi * u)), 'Head': qaxis(Y, -4 * np.sin(np.pi * u))}
     for S in ('Left', 'Right'): ex.update(arm(S, abd=12, elbow=10))
     return frame(root_q=qaxis(Y, psi), hips_d=(0, -0.01, 0), ankle=ank, foot=foot, rots_extra=ex)
-CLIPS = {'idle': (4.0, idle), 'walk': (1.1, walk), 'run': (0.6, run), 'jump': (1.7, jump), 'turn': (2.1, turn), 'sit_down': (1.6, sit_down), 'stand_up': (1.6, stand_up), 'wave': (2.4, wave)}
+# ---------------- jelly test: squat-bounces, hard stop, hip shimmy, then stillness so the ring-down shows ----------------
+def jelly_test(t):
+    env = lambda a, b: sstep(a, a + 0.15, t) * (1 - sstep(b - 0.05, b, t))
+    bnc = env(0.0, 1.8); y = -0.055 * bnc * (0.5 - 0.5 * np.cos(2 * np.pi * 2.5 * t))
+    sh = env(2.1, 3.5); ang = np.sin(2 * np.pi * 2.0 * (t - 2.1)) * sh
+    ex = {'Spine1': qaxis(Y, -6 * ang), 'Spine2': qaxis(Y, -5 * ang), 'Head': qaxis(Y, 6 * ang)}
+    for S in ('Left', 'Right'): ex.update(arm(S, abd=10, fwd=8 * bnc, elbow=12))
+    return frame(hips_d=(0.012 * ang, y, 0), hips_q=qmul(qaxis(Y, 14 * ang), qaxis(Z, 5 * ang)), rots_extra=ex)
+CLIPS = {'jelly_test': (4.0, jelly_test), 'idle': (4.0, idle), 'walk': (1.1, walk), 'run': (0.6, run), 'jump': (1.7, jump), 'turn': (2.1, turn), 'sit_down': (1.6, sit_down), 'stand_up': (1.6, stand_up), 'wave': (2.4, wave)}

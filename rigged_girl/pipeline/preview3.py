@@ -43,6 +43,8 @@ jobs = []
 def add(clip, ts, yaw, label):
     for t in ts: jobs.append((len(jobs), clip, t, yaw(t) if callable(yaw) else yaw, label))
 fr = lambda dur, n=None: [i / 15 for i in range(int(round(dur * 15)) + 1)]
+add('jelly_test', [i / 15 for i in range(0, 61)], 90, 'jelly test: bounce, stop, shimmy (side)')
+add('jelly_test', [i / 15 for i in range(0, 61)], 28, 'jelly test: bounce, stop, shimmy (3/4)')
 add('idle', [i / 15 for i in range(0, 37)], lambda t: t / 2.4 * 360, 'turntable (idle pose)')
 add('idle', [i / 15 for i in range(0, 61)], 28, 'idle: breathing')
 add('walk', [(i / 15) % 1.1 for i in range(0, 50)], 28, 'walk')

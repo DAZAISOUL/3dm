@@ -11,7 +11,7 @@ for s in CH: CH[s].sort()
 Hh = {b['name']: np.array(b['head']) for b in B}; Tt = {b['name']: np.array(b['tail']) for b in B}
 E_ = {n: (Tt[n] - Hh[n]) / np.linalg.norm(Tt[n] - Hh[n]) for n in HAIR}; L_ = {n: np.linalg.norm(Tt[n] - Hh[n]) for n in HAIR}
 SN = [n for n in names if n.startswith('soft_')]; SI = np.array([idx[n] for n in SN]); META = np.load('/home/claude/rigdata/soft_meta.npz')
-SPAR = np.array([par[i] for i in SI]); NBR = META['nbr']; WS = 2 * np.pi * META['freq']; ZS = META['zeta']; LIM = META['lim']; WC = (2 * np.pi * 6.0) ** 2   # neighbour coupling
+SPAR = np.array([par[i] for i in SI]); NBR = META['nbr']; WS = 2 * np.pi * META['freq']; ZS = META['zeta']; LIM = META['lim']; WC = (2 * np.pi * 4.0) ** 2   # neighbour coupling
 SOFT = {n: 1 for n in SN}
 GRAV = np.array([0, -9.8, 0.0]); MAXANG = np.radians(40)
 class Sim:
@@ -44,11 +44,11 @@ class Sim:
         # jelly: per-bone damped spring to the animated anchor + coupling to 5 neighbours so waves travel through the flesh
         a = Wm[SI][:, :3, 3]; va = (a - s.pa) * FPS; s.pa = a.copy(); p, v = s.p, s.v
         for sub in range(SUB):
-            off = p - a; nm = off[NBR].mean(1)
-            acc = (WS ** 2)[:, None] * (a - p) - (2 * ZS * WS)[:, None] * (v - va) + WC * (nm - off)
+            off = p - a; nm = off[NBR].mean(1); vm = v[NBR].mean(1)
+            acc = (WS ** 2)[:, None] * (a - p) - (2 * ZS * WS)[:, None] * (v - va) + WC * (nm - off) + 10.0 * (vm - v)
             v = v + acc * DT; p = p + v * DT
         off = p - a; nn = np.linalg.norm(off, axis=1); k = np.minimum(1, LIM / np.maximum(nn, 1e-9)); off *= k[:, None]; p = a + off; s.p, s.v = p, v
-        off = 0.5 * off + 0.5 * off[NBR].mean(1)                      # smooth the displacement field so neighbouring bones never shear apart
+        off = 0.7 * off + 0.3 * off[NBR].mean(1); off = off * 1.2; nn = np.linalg.norm(off, axis=1); off *= np.minimum(1, LIM / np.maximum(nn, 1e-9))[:, None]                      # smooth the displacement field so neighbouring bones never shear apart
         loc_off = np.einsum('nji,nj->ni', Wm[SPAR][:, :3, :3], off)
         for i, n in enumerate(SN): out_t[n] = loc_off[i]
         return out_r, out_t

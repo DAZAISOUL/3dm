@@ -37,3 +37,8 @@ Rebuild: `cat girl_rigged_160cm.glb.part* > girl_rigged_160cm.glb` then compare 
 - Baked into all 8 clips (idle is almost still: no motion to excite it). verify.py: all PASS.
 - Preview renderer had gaps in stretched skin; fixed with adaptive splat size (renderer only, not the model).
 - Not tested: Blender/Unity import; very strong stretch can still look odd on shell seams of the fused mesh.
+
+## Update 3: stronger gelatin
+- Jelly springs lowered to 1.9-2.7 Hz with damping ratio 0.07-0.10 (rings for about a second after a stop), output gain 1.2, offsets up to 35-80 mm, neighbour coupling 4 Hz plus neighbour velocity damping (the first version kept ringing forever in idle: fixed, idle now 1.7 mm).
+- New clip `jelly_test` (squat-bounces, hard stop, hip shimmy, stillness) in the GLB, 9 animations. verify.py: all PASS.
+- Strong shimmy still shows small seam cracks in the software preview; not checked in a real viewer.
