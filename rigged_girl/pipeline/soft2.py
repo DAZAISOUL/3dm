@@ -7,7 +7,12 @@ w = np.load('/home/claude/rigdata/weights_base.npz'); J, Wt = w['joints'].astype
 m = np.load('/home/claude/rigdata/mesh.npz'); P = m['P'].astype(np.float32); cls = np.load('/home/claude/rigdata/cls.npy')
 ELIG = {'Hips', 'Spine', 'Spine1', 'Spine2', 'LeftArm', 'RightArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftShoulder', 'RightShoulder'}
 eb = np.array([n in ELIG for n in names]); dom = J[:, 0]
-elig = eb[dom] & (P[:, 1] < 1.40) & (P[:, 1] > 0.42) & ~((cls == 2) & (P[:, 1] > 1.2))
+# eligibility must depend on POSITION only (not on a vertex's own class/weights), otherwise stacked layers (skin / cloth / speckle shells) get different
+# jelly amounts at the same spot and peel apart. So: share of rigid weight on torso/leg/upper-arm bones, averaged over the 16 nearest vertices, times a height ramp.
+ew = (Wt * eb[J]).sum(1).astype(np.float32); _, nn16 = cKDTree(P).query(P, k=16, workers=2); ews = ew[nn16].mean(1)
+ss = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+yr = (ss(0.40, 0.52, P[:, 1]) * (1 - ss(1.32, 1.42, P[:, 1]))).astype(np.float32); esoft = (ss(0.35, 0.75, ews) * yr).astype(np.float32)
+elig = esoft > 0.7
 # joint mask: soft motion fades out near joints so bending stays clean
 JNT = [('LeftLeg', .08), ('RightLeg', .08), ('LeftForeArm', .07), ('RightForeArm', .07), ('LeftArm', .06), ('RightArm', .06), ('LeftUpLeg', .05), ('RightUpLeg', .05), ('LeftFoot', .09), ('RightFoot', .09), ('Neck', .09)]
 mask = np.ones(len(P), np.float32)
@@ -22,7 +27,7 @@ C = Q[sel].copy()                                   # centres on the surface
 nbr_d, nbr = cKDTree(C).query(C, k=6); sig = (nbr_d[:, 1:4].mean(1) * 1.3).astype(np.float32)
 nbr = nbr[:, 1:]                                    # 5 neighbours
 tree = cKDTree(P[elig]); ev = np.where(elig)[0]
-parent = np.array([names[dom[ev[tree.query(c)[1]]]] for c in C])
+parent = np.array([names[dom[ev[tree.query(c)[1]]]] if eb[dom[ev[tree.query(c)[1]]]] else 'Spine2' for c in C])
 side = np.where(C[:, 0] > 0, 'L', 'R')
 def region(c, par):
     if 1.0 < c[1] < 1.32 and c[2] > 0.04: return 'bust'
@@ -30,13 +35,13 @@ def region(c, par):
     if 'Leg' in par: return 'leg'
     if 'Arm' in par or 'Shoulder' in par: return 'arm'
     return 'torso'
-PAR = {'bust': (2.0, 0.07, 0.080), 'glute': (1.9, 0.07, 0.075), 'leg': (2.3, 0.09, 0.055), 'arm': (2.7, 0.10, 0.035), 'torso': (2.4, 0.09, 0.045)}
+PAR = {'bust': (2.0, 0.07, 0.060), 'glute': (1.9, 0.07, 0.048), 'leg': (2.3, 0.09, 0.038), 'arm': (2.7, 0.10, 0.030), 'torso': (2.4, 0.09, 0.035)}
 reg = [region(c, p) for c, p in zip(C, parent)]
 for k in range(NS):
     B.append(dict(name=f'soft_{k:03d}_{reg[k]}_{side[k]}', parent=str(parent[k]), head=[float(x) for x in C[k]], tail=[float(C[k][0]), float(C[k][1]), float(C[k][2] + 0.03)], r=0.04))
 # vertex weights
 d, ii = cKDTree(C).query(P, k=8, workers=2); wv = np.exp(-(d / sig[ii]) ** 2).astype(np.float32)
-g = np.clip(wv.sum(1), 0, 1) * mask * elig; g[g < 0.02] = 0
+g = np.clip(wv.sum(1), 0, 1) * mask * esoft; g[g < 0.02] = 0
 o = np.argsort(-wv, 1); wv = np.take_along_axis(wv, o, 1); ii = np.take_along_axis(ii, o, 1)
 act = g > 0.02; newJ = J.copy(); newW = Wt.copy()
 parid = np.array([names.index(p) for p in parent])

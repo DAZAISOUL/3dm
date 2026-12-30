@@ -42,3 +42,8 @@ Rebuild: `cat girl_rigged_160cm.glb.part* > girl_rigged_160cm.glb` then compare 
 - Jelly springs lowered to 1.9-2.7 Hz with damping ratio 0.07-0.10 (rings for about a second after a stop), output gain 1.2, offsets up to 35-80 mm, neighbour coupling 4 Hz plus neighbour velocity damping (the first version kept ringing forever in idle: fixed, idle now 1.7 mm).
 - New clip `jelly_test` (squat-bounces, hard stop, hip shimmy, stillness) in the GLB, 9 animations. verify.py: all PASS.
 - Strong shimmy still shows small seam cracks in the software preview; not checked in a real viewer.
+
+## Update 4: cracks
+- The "cracks" were two different things. (a) In the old software preview: gaps between splatted points where skin stretches. Replaced the preview by a real WebGL rasteriser with the actual texture (`pipeline/gl/`): no holes. (b) In the model itself: skin shells peeled apart at jelly amplitudes because jelly eligibility depended on each vertex's own class/weights, so stacked layers (skin, cloth, speckle shells) got different offsets at the same spot. Eligibility is now position-only (neighbour-averaged), so all layers move together. Jelly offsets reduced to 30-60 mm.
+- Not fixed (exists in the original Kimi mesh, also with jelly off): fine dark speckles on the upper chest/clavicle. They are fragments of other overlapping shells (cloth/hair layers) poking through the skin; the mesh is one fused component so they cannot be separated here. Fix = regenerate with separated layers.
+- verify.py: all PASS.
