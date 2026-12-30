@@ -47,3 +47,6 @@ Rebuild: `cat girl_rigged_160cm.glb.part* > girl_rigged_160cm.glb` then compare 
 - The "cracks" were two different things. (a) In the old software preview: gaps between splatted points where skin stretches. Replaced the preview by a real WebGL rasteriser with the actual texture (`pipeline/gl/`): no holes. (b) In the model itself: skin shells peeled apart at jelly amplitudes because jelly eligibility depended on each vertex's own class/weights, so stacked layers (skin, cloth, speckle shells) got different offsets at the same spot. Eligibility is now position-only (neighbour-averaged), so all layers move together. Jelly offsets reduced to 30-60 mm.
 - Not fixed (exists in the original Kimi mesh, also with jelly off): fine dark speckles on the upper chest/clavicle. They are fragments of other overlapping shells (cloth/hair layers) poking through the skin; the mesh is one fused component so they cannot be separated here. Fix = regenerate with separated layers.
 - verify.py: all PASS.
+
+## Update 5: jelly no longer pinned at the limit
+- In big motions (jump) most jelly bones sat at the hard clamp, so the flesh was shifted but static. Now: spring 2.6-3.3 Hz, tanh soft saturation (30-70 mm) instead of a hard clamp. Jump: per-bone offset varies 13.6 mm (std) over the clip instead of being constant. verify.py all PASS.

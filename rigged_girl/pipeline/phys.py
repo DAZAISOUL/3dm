@@ -13,6 +13,7 @@ E_ = {n: (Tt[n] - Hh[n]) / np.linalg.norm(Tt[n] - Hh[n]) for n in HAIR}; L_ = {n
 SN = [n for n in names if n.startswith('soft_')]; SI = np.array([idx[n] for n in SN]); META = np.load('/home/claude/rigdata/soft_meta.npz')
 SPAR = np.array([par[i] for i in SI]); NBR = META['nbr']; WS = 2 * np.pi * META['freq']; ZS = META['zeta']; LIM = META['lim']; WC = (2 * np.pi * 4.0) ** 2   # neighbour coupling
 SOFT = {n: 1 for n in SN}
+GAIN = 1.4
 GRAV = np.array([0, -9.8, 0.0]); MAXANG = np.radians(40)
 class Sim:
     def __init__(s):
@@ -47,8 +48,9 @@ class Sim:
             off = p - a; nm = off[NBR].mean(1); vm = v[NBR].mean(1)
             acc = (WS ** 2)[:, None] * (a - p) - (2 * ZS * WS)[:, None] * (v - va) + WC * (nm - off) + 10.0 * (vm - v)
             v = v + acc * DT; p = p + v * DT
-        off = p - a; nn = np.linalg.norm(off, axis=1); k = np.minimum(1, LIM / np.maximum(nn, 1e-9)); off *= k[:, None]; p = a + off; s.p, s.v = p, v
-        off = 0.7 * off + 0.3 * off[NBR].mean(1); off = off * 1.2; nn = np.linalg.norm(off, axis=1); off *= np.minimum(1, LIM / np.maximum(nn, 1e-9))[:, None]                      # smooth the displacement field so neighbouring bones never shear apart
+        off = p - a; nn = np.linalg.norm(off, axis=1); k = np.minimum(1, 2.5 * LIM / np.maximum(nn, 1e-9)); off *= k[:, None]; p = a + off; s.p, s.v = p, v   # state only guarded against blow-up
+        off = 0.7 * off + 0.3 * off[NBR].mean(1)                      # smooth the displacement field so neighbouring bones never shear apart
+        nn = np.maximum(np.linalg.norm(off, axis=1), 1e-9); off = off * (LIM * np.tanh(GAIN * nn / LIM) / nn)[:, None]   # soft saturation keeps the motion alive instead of pinning at a hard limit
         loc_off = np.einsum('nji,nj->ni', Wm[SPAR][:, :3, :3], off)
         for i, n in enumerate(SN): out_t[n] = loc_off[i]
         return out_r, out_t
