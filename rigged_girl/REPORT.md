@@ -50,3 +50,10 @@ Rebuild: `cat girl_rigged_160cm.glb.part* > girl_rigged_160cm.glb` then compare 
 
 ## Update 5: jelly no longer pinned at the limit
 - In big motions (jump) most jelly bones sat at the hard clamp, so the flesh was shifted but static. Now: spring 2.6-3.3 Hz, tanh soft saturation (30-70 mm) instead of a hard clamp. Jump: per-bone offset varies 13.6 mm (std) over the clip instead of being constant. verify.py all PASS.
+
+## Update 6: whole-body jelly with travelling waves (609 bones)
+- 520 jelly bones (`pipeline/soft3.py`) cover everything below the neck except hands and boots: torso, bust, hips, thighs, upper arms, forearms (47% of the mesh). JOINTS_0 is now UNSIGNED_SHORT (609 joints). Stacked layers share the same jelly, so skin and cloth cannot peel apart.
+- Waves: each bone is a damped spring in its anchor frame driven by the delayed acceleration of its anchor (delay = distance from the pelvis / 1.8 m/s, up to 0.27 s) and coupled to 5 neighbours (elastic 7 Hz + viscous), so a kick travels through the body and rings down by damping.
+- No abrupt stop: every non-looping clip now continues 2.5 s with the last pose held while the jelly rings down (jump: mean offset 42 mm -> 1 mm smoothly). Loops glide into frame 0 over the last 12 frames (0.000 mm loop error).
+- Preview renderer export used uint8 joint ids and exploded the mesh at >255 bones: fixed (uint16).
+- verify.py: all PASS. Not tested in Blender/Unity. GLB is now 119 MB.

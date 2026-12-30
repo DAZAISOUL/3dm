@@ -13,7 +13,7 @@ try:
         pg.goto('http://127.0.0.1:8765/index.html'); pg.evaluate('window.ready'); t0 = time.time(); pg.evaluate('window.flat=%s' % ('true' if os.environ.get('FLAT') else 'false'))
         for f in (frames if frames is not None else range(meta['nf'])):
             pg.evaluate(f'draw({f})'); png = pg.locator('#c').screenshot(); im = Image.open(io.BytesIO(png)).convert('RGB'); d = ImageDraw.Draw(im)
-            d.text((24, 20), meta['frames'][f]['label'], font=font, fill=(240, 236, 232)); d.text((24, 60), 'real WebGL rasteriser | 160 jelly bones + hair baked', font=small, fill=(150, 150, 160))
+            d.text((24, 20), meta['frames'][f]['label'], font=font, fill=(240, 236, 232)); d.text((24, 60), 'real WebGL rasteriser | 520 jelly bones + hair baked', font=small, fill=(150, 150, 160))
             im.save(f'{OUT}/f{f:04d}.png')
             if f % 20 == 0: print(f, '%.1fs' % (time.time() - t0), flush=True)
         b.close()

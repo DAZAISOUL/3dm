@@ -4,7 +4,7 @@ from pose import B, names, idx, par, head, loc
 import anim, phys
 OUT = sys.argv[1]
 m = np.load('/home/claude/rigdata/mesh.npz'); P, N, UV, I = m['P'], m['N'], m['UV'], m['I']
-w = np.load('/home/claude/rigdata/weights.npz'); J, Wt = w['joints'].astype(np.uint8), w['weights'].astype(np.float32)
+w = np.load('/home/claude/rigdata/weights.npz'); J, Wt = w['joints'].astype(np.uint16), w['weights'].astype(np.float32)
 Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-9)
 mat = json.load(open('/home/claude/rigdata/mat.json'))
 blob = bytearray(); views = []; accs = []
@@ -17,7 +17,7 @@ def add_acc(arr, ctype, atype, target=None, minmax=False, normalized=False):
     if minmax: a['min'] = arr.reshape(len(arr), -1).min(0).astype(float).tolist(); a['max'] = arr.reshape(len(arr), -1).max(0).astype(float).tolist()
     if normalized: a['normalized'] = True
     accs.append(a); return len(accs) - 1
-FL, UB, UI = 5126, 5121, 5125
+FL, UB, UI = 5126, 5123, 5125
 a_pos = add_acc(P.astype('<f4'), FL, 'VEC3', 34962, True); a_nrm = add_acc(N.astype('<f4'), FL, 'VEC3', 34962)
 a_uv = add_acc(UV.astype('<f4'), FL, 'VEC2', 34962); a_j = add_acc(J, UB, 'VEC4', 34962); a_w = add_acc(Wt.astype('<f4'), FL, 'VEC4', 34962)
 a_idx = add_acc(I.astype('<u4'), UI, 'SCALAR', 34963)
@@ -35,7 +35,7 @@ for i, b in enumerate(B):
 mesh_node = len(nodes); nodes.append({'name': 'Body', 'mesh': 0, 'skin': 0})
 animations = []
 for cname, (dur, fn) in anim.CLIPS.items():
-    nf = int(round(dur * anim.FPS)); times = np.arange(nf + 1) / anim.FPS
+    nf = len(phys.baked(cname)) - 1; times = np.arange(nf + 1) / anim.FPS
     rots = {n_: np.zeros((nf + 1, 4)) for n_ in names}; trs = {}; 
     for f, t in enumerate(times):
         r, tr = phys.baked(cname)[f]
