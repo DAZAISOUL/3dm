@@ -1,1 +1,2 @@
 c28e532ad5086547a1fb7ed07647c48c167108d6d92b1bb45e00c83958d64561  /home/claude/out/girl_full.glb
+259ba16aa78311969333dc97153cd13ef9d469fee4fa7d308a23d7dd8afeb7f6  girl_rigged_160cm_2k.glb
